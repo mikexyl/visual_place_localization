@@ -80,6 +80,10 @@ std::vector<float> BagOfWords::compute_bow(
 
 using bow::BagOfWords;
 
+namespace {
+static constexpr size_t kFaissGpuTempMemoryBytes = 64ULL * 1024ULL * 1024ULL;
+}
+
 /// @brief Constructs the BoW visual place recognition backend.
 /// @param vocabularyPath_ Path to the serialized OpenCV vocabulary.
 BowVisualPlaceRecognition::BowVisualPlaceRecognition(
@@ -94,6 +98,7 @@ BowVisualPlaceRecognition::BowVisualPlaceRecognition(
   faiss::gpu::GpuIndexFlatConfig config;
   config.device = cudaDeviceId_;
   _gpu_resources = std::make_shared<faiss::gpu::StandardGpuResources>();
+  _gpu_resources->setTempMemory(kFaissGpuTempMemoryBytes);
   _database = std::make_shared<faiss::gpu::GpuIndexFlatL2>(
       _gpu_resources.get(),
       BagOfWords::_descriptorSize,

@@ -109,6 +109,10 @@ void run_inference(
 
 using megaloc::MegaLoc;
 
+namespace {
+static constexpr size_t kFaissGpuTempMemoryBytes = 64ULL * 1024ULL * 1024ULL;
+}
+
 /// @brief Constructs the MegaLoc visual place recognition backend.
 /// @param onnxModelPath_ Path to the MegaLoc ONNX model file.
 MegaLocVisualPlaceRecognition::MegaLocVisualPlaceRecognition(
@@ -125,6 +129,7 @@ MegaLocVisualPlaceRecognition::MegaLocVisualPlaceRecognition(
   faiss::gpu::GpuIndexFlatConfig config;
   config.device = cudaDeviceId_;
   _gpu_resources = std::make_shared<faiss::gpu::StandardGpuResources>();
+  _gpu_resources->setTempMemory(kFaissGpuTempMemoryBytes);
   _database = std::make_shared<faiss::gpu::GpuIndexFlatIP>(
       _gpu_resources.get(),
       MegaLoc::_descriptorSize,

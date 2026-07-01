@@ -11,6 +11,18 @@ else()
   set(VPL_LIBRARY_TYPE STATIC)
 endif()
 
+set(VPL_BUILD_ASSETS_DIR
+  "${CMAKE_SOURCE_DIR}/assets"
+  CACHE PATH
+  "Path to visual place localization assets used from the build tree")
+set(VPL_INSTALL_RUNTIME_ASSETS_DIR
+  "${CMAKE_INSTALL_PREFIX}/share/visual_place_localization/assets"
+  CACHE PATH
+  "Path to visual place localization assets used by installed targets")
+option(VPL_INSTALL_ASSETS
+  "Install visual place localization model assets"
+  ON)
+
 add_library(visual_place_recognition ${VPL_LIBRARY_TYPE}
   src/visual_place_recognition.cpp
   src/inference.cpp
@@ -46,8 +58,8 @@ endif()
 target_compile_definitions(visual_place_recognition
 PUBLIC
   WITH_BOW=$<BOOL:${WITH_BOW}>
-  $<BUILD_INTERFACE:VPL_ASSETS_DIR=\"${CMAKE_SOURCE_DIR}/assets\">
-  $<INSTALL_INTERFACE:VPL_ASSETS_DIR=\"${CMAKE_INSTALL_PREFIX}/share/visual_place_localization/assets\">
+  $<BUILD_INTERFACE:VPL_ASSETS_DIR=\"${VPL_BUILD_ASSETS_DIR}\">
+  $<INSTALL_INTERFACE:VPL_ASSETS_DIR=\"${VPL_INSTALL_RUNTIME_ASSETS_DIR}\">
 )
 
 # ---------------------------------------------------------------------------
@@ -58,7 +70,9 @@ install(
     ${CMAKE_CURRENT_SOURCE_DIR}/include/
   DESTINATION ${CMAKE_INSTALL_PREFIX}/include/visual_place_localization/vpl)
 
-install(
-  DIRECTORY
-    ${CMAKE_SOURCE_DIR}/assets/
-  DESTINATION ${CMAKE_INSTALL_PREFIX}/share/visual_place_localization/assets)
+if(VPL_INSTALL_ASSETS)
+  install(
+    DIRECTORY
+      ${VPL_BUILD_ASSETS_DIR}/
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/share/visual_place_localization/assets)
+endif()
